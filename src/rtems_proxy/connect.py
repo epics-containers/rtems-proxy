@@ -21,10 +21,13 @@ def ioc_connect(
     attach: bool = True,
     raise_errors: bool = False,
     use_console: bool = False,
-):
+) -> bool:
     """
     Entrypoint to make a connection to an RTEMS IOC over telnet.
     Once connected, enters an interactive user session with the IOC.
+
+    Returns True if the IOC was rebooted. A crate found at the MOTBoot prompt
+    or in an unknown state is booted whatever reboot says.
 
     args:
     host_and_port: 'hostname:port' of the IOC to connect to, or the conserver
@@ -33,6 +36,7 @@ def ioc_connect(
     use_console: connect via conserver instead of telnet
     """
     telnet = TelnetRTEMS(host_and_port, ioc_reboot=reboot, use_console=use_console)
+    rebooted = False
 
     try:
         telnet.connect()
@@ -63,6 +67,7 @@ def ioc_connect(
                 report("Rebooting into IOC shell")
 
             telnet.get_epics_prompt(retries=10)
+            rebooted = True
         else:
             report("Auto reboot disabled. Skipping reboot")
 
@@ -83,6 +88,8 @@ def ioc_connect(
     if attach:
         report("Connecting to IOC console, hit enter for a prompt")
         run_command(telnet.command)
+
+    return rebooted
 
 
 def motboot_connect(

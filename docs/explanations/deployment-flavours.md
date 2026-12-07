@@ -61,6 +61,9 @@ that use paths relative to their own folder both find `dbd/` and `db/`.
 If a file is missing, rtems-proxy stops and lists the `.boot` files the build
 has; copy mode also refuses a generic-IOC build (one with `ioc.boot`), which
 runs with `--hybrid`.
+Both modes reboot the crate on every start by default; see
+[the reboot flags](../reference/configuration.md#reboot-flags) for
+`--no-reboot` and `--reboot-on-changes`.
 
 For more on the porting process see
 [converting to RTEMS](https://confluence.diamond.ac.uk/x/_w6WFQ),

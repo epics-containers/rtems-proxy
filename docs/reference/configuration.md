@@ -152,3 +152,19 @@ args:
   - |
     stdio-socket --ptty "rtems-proxy start --hybrid"
 ```
+
+## Reboot flags
+
+`rtems-proxy start` reboots the crate according to:
+
+| Flag | Behaviour |
+| --- | --- |
+| `--reboot` (default) | always reboot |
+| `--no-reboot` | never reboot, even when the IOC has changed |
+| `--reboot-on-changes` | reboot only when `IOC_ORIGINAL_LOCATION` differs from the one the crate last booted; overrides `--reboot/--no-reboot` |
+
+A crate found at the MOTBoot prompt, or in an unknown state, is booted
+whatever the flags say. The booted `IOC_ORIGINAL_LOCATION` is saved in
+`runtime/rtems_proxy_version.txt` on the NFS export when the crate reboots, or
+when it was already running that version. A change skipped with
+`--no-reboot` is therefore still picked up by a later `--reboot-on-changes`.

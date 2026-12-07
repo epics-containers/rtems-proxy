@@ -115,7 +115,15 @@ def start(
         True, "--connect/--no-connect", help="connect to the IOC console"
     ),
     reboot: bool = typer.Option(
-        True, "--reboot/--no-reboot", help="reboot the IOC first"
+        True,
+        "--reboot/--no-reboot",
+        help="always reboot the IOC (default), or never reboot it",
+    ),
+    reboot_on_changes: bool = typer.Option(
+        False,
+        "--reboot-on-changes",
+        help="reboot only if IOC_ORIGINAL_LOCATION differs from the one the "
+        "IOC last booted; overrides --reboot/--no-reboot",
     ),
     configure: bool = typer.Option(
         True, "--configure/--no-configure", help="configure motBoot when rebooting"
@@ -157,7 +165,13 @@ def start(
     copy:    Copy the RTEMS binaries to the IOCs TFTP and NFS directories first
     connect: Connect to the IOC console after rebooting
     reboot:  Reboot the IOC once the binaries are copied and the connection is
-             made. Ignored if connect is False.
+             made, or with --no-reboot never reboot it. Ignored if connect is
+             False. A crate found at the MOTBoot prompt is booted either way.
+    reboot_on_changes: Reboot only if IOC_ORIGINAL_LOCATION differs from the
+             version saved when the IOC last booted. Overrides reboot.
+             The version is saved when the IOC reboots, or when it was
+             already current, so a change skipped by --no-reboot is still
+             seen by a later --reboot-on-changes.
     use_console: Connect via conserver ('console RTEMS_CONSOLE') instead of
              telnet. RTEMS_CONSOLE must then hold the console name, not
              host:port.
@@ -175,14 +189,18 @@ def start(
     elif copy:
         copy_rtems()
 
-    # always reboot if the IOC definition has changed
-    if check_new_version():
-        report("IOC definition has changed, forcing reboot to pick up changes")
-        reboot = True
+    changed = check_new_version()
+    if reboot_on_changes:
+        reboot = changed
+        report(
+            "IOC definition has changed, rebooting to pick up changes"
+            if changed
+            else "IOC definition unchanged, not rebooting"
+        )
 
     if connect:
         assert GLOBALS.RTEMS_CONSOLE, "No RTEMS console defined"
-        ioc_connect(
+        rebooted = ioc_connect(
             GLOBALS.RTEMS_CONSOLE,
             reboot=reboot,
             attach=True,
@@ -192,8 +210,10 @@ def start(
                 GLOBALS.RTEMS_USE_CONSOLE if use_console is None else use_console
             ),
         )
-        # now we have rebooted into the IOC we can save the current version
-        save_current_version()
+        # the version records what the IOC is running: save it only when the
+        # IOC booted this version, or was already running it
+        if rebooted or not changed:
+            save_current_version()
     else:
         report("IOC console connection disabled. ")
 
