@@ -53,7 +53,7 @@ rtems-proxy runs this flavour in copy mode (`rtems-proxy start`, no
 `--hybrid`). The services instance folder name, upper-cased, picks the files
 from `bin/RTEMS-beatnik`, so it must match the IOC name in the build; this
 matters in build folders holding several IOCs, such as `BL21I/PS`.
-`<IOC>.boot` (`<IOC>` with `--debug`) goes to TFTP as `rtems.ioc.bin`;
+`<IOC>.boot` goes to TFTP as `rtems.ioc.bin`;
 `data/`, `db/`, `dbd/` and `st<IOC>.boot` go flat into the NFS export, with
 `st.cmd` linking to the script. The crate mounts the export at `/iocs/<IOC>`
 and runs `/iocs/<IOC>/st.cmd`, so scripts that `cd "/iocs/<IOC>"` and scripts

@@ -16,10 +16,11 @@ def start(monkeypatch):
     reload_globals()
     calls: dict = {"saved": False}
 
-    def run(args: list[str], changed: bool) -> dict:
+    def run(args: list[str], changed: bool, rebooted: bool | None) -> dict:
         def fake_ioc_connect(host_and_port, **kwargs):
             calls.update(kwargs)
-            return kwargs["reboot"]  # the crate reboots when asked
+            # the crate reboots when asked, unless the test says otherwise
+            return kwargs["reboot"] if rebooted is None else rebooted
 
         def save():
             calls["saved"] = True
@@ -37,21 +38,23 @@ def start(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "args, changed, reboot, saved",
+    "args, changed, reboot, saved, rebooted",
     [
-        ([], False, True, True),
-        ([], True, True, True),
-        (["--reboot"], True, True, True),
-        (["--no-reboot"], False, False, True),
+        ([], False, True, True, None),
+        ([], True, True, True, None),
+        (["--reboot"], True, True, True, None),
+        (["--no-reboot"], False, False, True, None),
         # never reboot; keep the change for a later --reboot-on-changes
-        (["--no-reboot"], True, False, False),
-        (["--reboot-on-changes"], False, False, True),
-        (["--reboot-on-changes"], True, True, True),
-        (["--no-reboot", "--reboot-on-changes"], True, True, True),
-        (["--reboot", "--reboot-on-changes"], False, False, True),
+        (["--no-reboot"], True, False, False, None),
+        # a crate at MOTBoot is booted anyway, so the new version is saved
+        (["--no-reboot"], True, False, True, True),
+        (["--reboot-on-changes"], False, False, True, None),
+        (["--reboot-on-changes"], True, True, True, None),
+        (["--no-reboot", "--reboot-on-changes"], True, True, True, None),
+        (["--reboot", "--reboot-on-changes"], False, False, True, None),
     ],
 )
-def test_start_reboot(start, args, changed, reboot, saved):
-    calls = start(args, changed)
+def test_start_reboot(start, args, changed, reboot, saved, rebooted):
+    calls = start(args, changed, rebooted)
     assert calls["reboot"] is reboot
     assert calls["saved"] is saved
