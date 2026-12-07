@@ -90,6 +90,7 @@ def test_configure_use_console(clean_env, env, args, expected):
 
     clean_env.setattr(main_mod, "motboot_connect", fake_motboot_connect)
     clean_env.setattr(main_mod, "Configure", FakeConfigure)
+    clean_env.setattr(main_mod, "check_boot_settings", lambda: None)
     clean_env.setenv("RTEMS_CONSOLE", "BL19I-VA-IOC-01")
     if env is not None:
         clean_env.setenv("RTEMS_USE_CONSOLE", env)

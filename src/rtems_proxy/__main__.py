@@ -11,7 +11,7 @@ from rtems_proxy.trace import parse_stack_trace
 from rtems_proxy.utils import run_command
 
 from . import __version__
-from .configure import Configure
+from .configure import Configure, check_boot_settings
 from .connect import ioc_connect, motboot_connect, report
 from .copy import check_new_version, copy_rtems, save_current_version
 from .globals import GLOBALS, reload_globals
@@ -117,7 +117,8 @@ def start(
     reboot: bool = typer.Option(
         True,
         "--reboot/--no-reboot",
-        help="always reboot the IOC (default), or never reboot it",
+        help="always reboot the IOC (default), or never reboot it; a crate "
+        "at the MOTBoot prompt has no IOC running and is booted either way",
     ),
     reboot_on_changes: bool = typer.Option(
         False,
@@ -166,7 +167,9 @@ def start(
     connect: Connect to the IOC console after rebooting
     reboot:  Reboot the IOC once the binaries are copied and the connection is
              made, or with --no-reboot never reboot it. Ignored if connect is
-             False. A crate found at the MOTBoot prompt is booted either way.
+             False. A crate found at the MOTBoot prompt has no IOC running
+             and is booted either way; with --no-reboot a crate in an unknown
+             state is attached to as it is.
     reboot_on_changes: Reboot only if IOC_ORIGINAL_LOCATION differs from the
              version saved when the IOC last booted. Overrides reboot.
              The version is saved when the IOC reboots, or when it was
@@ -287,6 +290,7 @@ def configure(
         config.apply_settings()
     else:
         assert GLOBALS.RTEMS_CONSOLE, "No RTEMS console defined"
+        check_boot_settings()
 
         if use_console is None:
             use_console = GLOBALS.RTEMS_USE_CONSOLE

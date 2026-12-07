@@ -102,7 +102,7 @@ ioc-instance:
 | `RTEMS_IOC_GATEWAY` | global env | Gateway written into motBoot NVM |
 | `RTEMS_IOC_NETMASK` | global env | Netmask written into motBoot NVM |
 | `RTEMS_NFS_IP` | global env | NFS server the crate mounts at boot |
-| `RTEMS_EPICS_SCRIPT` | optional | Startup script the crate runs. Default `/epics/runtime/st.cmd` for a generic-IOC build, whose NFS export the crate mounts at `/epics`; `/iocs/<IOC>/st.cmd` for a legacy build, mounted at `/iocs/<IOC>`. Unless this is set, writing the boot settings fails when `$IOC_ORIGINAL_LOCATION/bin/RTEMS-beatnik` does not exist |
+| `RTEMS_EPICS_SCRIPT` | optional | Startup script the crate runs. Default `/epics/runtime/st.cmd` for a generic-IOC build, whose NFS export the crate mounts at `/epics`; `/iocs/<IOC>/st.cmd` for a legacy build, mounted at `/iocs/<IOC>`. Unless this is set, writing the boot settings fails when `$IOC_ORIGINAL_LOCATION/bin/RTEMS-beatnik` does not exist; when it is set and that folder is missing, the crate mounts the export at `/iocs/<IOC>` |
 | `RTEMS_TFTP_IP` | global env | TFTP server the crate fetches its boot image from |
 | `EPICS_ROOT` | optional | Root of the EPICS tree, default `/epics` |
 | `IBEK_DEFS_PATH` | optional | ibek support YAML symlink farm, default `$EPICS_ROOT/ibek-defs` |
@@ -163,8 +163,10 @@ args:
 | `--no-reboot` | never reboot, even when the IOC has changed |
 | `--reboot-on-changes` | reboot only when `IOC_ORIGINAL_LOCATION` differs from the one the crate last booted; overrides `--reboot/--no-reboot` |
 
-A crate found at the MOTBoot prompt, or in an unknown state, is booted
-whatever the flags say. The booted `IOC_ORIGINAL_LOCATION` is saved in
+A crate found at the MOTBoot prompt has no IOC running and is booted whatever
+the flags say. A crate in an unknown state, such as an IOC shell too busy to
+answer, is rebooted only under `--reboot`; otherwise the console is attached as
+it is. The booted `IOC_ORIGINAL_LOCATION` is saved in
 `runtime/rtems_proxy_version.txt` on the NFS export when the crate reboots, or
 when it was already running that version. A change skipped with
 `--no-reboot` is therefore still picked up by a later `--reboot-on-changes`.

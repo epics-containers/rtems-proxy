@@ -9,6 +9,20 @@ from .globals import GLOBALS
 from .telnet import TelnetRTEMS
 
 
+def check_boot_settings():
+    """
+    Raise if the boot settings cannot be worked out. The mount point and
+    default script depend on the kind of build, so refuse to guess when the
+    build tree is not there. Call this before touching the crate.
+    """
+    if not GLOBALS.IOC_BIN_PATH.is_dir() and "RTEMS_EPICS_SCRIPT" not in os.environ:
+        raise ValueError(
+            f"{GLOBALS.IOC_BIN_PATH} does not exist, so the boot settings for"
+            " this IOC are unknown: check IOC_ORIGINAL_LOCATION or set"
+            " RTEMS_EPICS_SCRIPT"
+        )
+
+
 class Configure:
     def __init__(
         self, telnet: TelnetRTEMS | None, debug: bool = False, dry_run: bool = False
@@ -42,14 +56,7 @@ class Configure:
             self.telnet.sendline("Y")
 
     def apply_settings(self):
-        # the mount point and default script depend on the kind of build, so
-        # refuse to guess when the build tree is not there
-        if not GLOBALS.IOC_BIN_PATH.is_dir() and "RTEMS_EPICS_SCRIPT" not in os.environ:
-            raise ValueError(
-                f"{GLOBALS.IOC_BIN_PATH} does not exist, so the boot settings for"
-                " this IOC are unknown: check IOC_ORIGINAL_LOCATION or set"
-                " RTEMS_EPICS_SCRIPT"
-            )
+        check_boot_settings()
 
         if not self.dry_run:
             for v in [
