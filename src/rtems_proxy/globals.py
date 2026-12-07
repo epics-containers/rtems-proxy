@@ -110,12 +110,6 @@ class _Globals:
             for in-container (ibek) built IOCs /epics/ioc is the default
         """
 
-        self.IOC_BUILD_NAME = self.IOC_ORIGINAL_LOCATION.name
-        """ the basename of the legacy build folder (IOC_ORIGINAL_LOCATION),
-            which can differ from IOC_NAME (the deployment/instance name), e.g.
-            build folder 'bl-va-ioc-01' deployed as instance 'bl19i-va-ioc-01'.
-            Boot binaries are not named after this: see IOC_GENERIC_BUILD. """
-
         self.IOC_DOMAIN = os.getenv("IOC_DOMAIN")
         """ The EPICS domain to use for this IOC, e.g. i19 """
 

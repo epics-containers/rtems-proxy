@@ -59,7 +59,8 @@ matters in build folders holding several IOCs, such as `BL21I/PS`.
 and runs `/iocs/<IOC>/st.cmd`, so scripts that `cd "/iocs/<IOC>"` and scripts
 that use paths relative to their own folder both find `dbd/` and `db/`.
 If a file is missing, rtems-proxy stops and lists the `.boot` files the build
-has.
+has; copy mode also refuses a generic-IOC build (one with `ioc.boot`), which
+runs with `--hybrid`.
 
 For more on the porting process see
 [converting to RTEMS](https://confluence.diamond.ac.uk/x/_w6WFQ),

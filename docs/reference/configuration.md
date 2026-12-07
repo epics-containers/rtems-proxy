@@ -102,7 +102,7 @@ ioc-instance:
 | `RTEMS_IOC_GATEWAY` | global env | Gateway written into motBoot NVM |
 | `RTEMS_IOC_NETMASK` | global env | Netmask written into motBoot NVM |
 | `RTEMS_NFS_IP` | global env | NFS server the crate mounts at boot |
-| `RTEMS_EPICS_SCRIPT` | optional | Startup script the crate runs. Default `/epics/runtime/st.cmd` for a generic-IOC build, whose NFS export the crate mounts at `/epics`; `/iocs/<IOC>/st.cmd` for a legacy build, mounted at `/iocs/<IOC>` |
+| `RTEMS_EPICS_SCRIPT` | optional | Startup script the crate runs. Default `/epics/runtime/st.cmd` for a generic-IOC build, whose NFS export the crate mounts at `/epics`; `/iocs/<IOC>/st.cmd` for a legacy build, mounted at `/iocs/<IOC>`. Unless this is set, writing the boot settings fails when `$IOC_ORIGINAL_LOCATION/bin/RTEMS-beatnik` does not exist |
 | `RTEMS_TFTP_IP` | global env | TFTP server the crate fetches its boot image from |
 | `EPICS_ROOT` | optional | Root of the EPICS tree, default `/epics` |
 | `IBEK_DEFS_PATH` | optional | ibek support YAML symlink farm, default `$EPICS_ROOT/ibek-defs` |

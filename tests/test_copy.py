@@ -62,12 +62,6 @@ def fake_rsync(monkeypatch):
     monkeypatch.setattr(copy_mod.subprocess, "run", run)
 
 
-@pytest.mark.parametrize("debug, expected", [(False, "ioc.boot"), (True, "ioc")])
-def test_generic_binary_wins(make_tree, debug, expected):
-    make_tree("bl06i-mo-ioc-02", GENERIC + LEGACY)
-    assert ioc_binary_name(debug) == expected
-
-
 @pytest.mark.parametrize(
     "debug, expected", [(False, "BL06I-MO-IOC-02.boot"), (True, "BL06I-MO-IOC-02")]
 )
@@ -104,12 +98,17 @@ def test_copy_legacy_missing_script(make_tree, fake_rsync):
         copy_rtems()
 
 
-def test_copy_generic(make_tree, fake_rsync):
+def test_copy_generic_needs_hybrid(make_tree, fake_rsync):
     make_tree("bl19i-va-ioc-01", GENERIC)
-    copy_rtems()
-    assert not (GLOBALS.RTEMS_NFS_ROOT_PATH / "st.cmd").exists()
-    tftp_bin = GLOBALS.RTEMS_TFTP_ROOT_PATH / "rtems.ioc.bin"
-    assert tftp_bin.read_text() == "ioc.boot"
+    with pytest.raises(RuntimeError, match="--hybrid"):
+        copy_rtems()
+
+
+def test_copy_missing_tree(make_tree):
+    make_tree("bl21i-ps-ioc-02", [])
+    shutil.rmtree(GLOBALS.IOC_BIN_PATH)
+    with pytest.raises(FileNotFoundError, match="RTEMS-beatnik does not exist"):
+        copy_rtems()
 
 
 def boot_settings(capsys) -> dict[str, str]:
@@ -133,7 +132,16 @@ def test_configure_generic(make_tree, capsys):
 
 
 def test_configure_script_override(make_tree, capsys, monkeypatch):
-    make_tree("bl06i-mo-ioc-02", LEGACY)
+    tree = make_tree("bl19i-va-ioc-01", GENERIC)
+    shutil.rmtree(tree / "bin")
     monkeypatch.setenv("RTEMS_EPICS_SCRIPT", "/somewhere/st.cmd")
     reload_globals()
     assert boot_settings(capsys)["epics-script"] == "/somewhere/st.cmd"
+
+
+def test_configure_refuses_missing_tree(make_tree, capsys):
+    tree = make_tree("bl19i-va-ioc-01", GENERIC)
+    shutil.rmtree(tree / "bin")
+    reload_globals()
+    with pytest.raises(ValueError, match="does not exist"):
+        boot_settings(capsys)
