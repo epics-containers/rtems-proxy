@@ -2,7 +2,7 @@ from time import sleep
 
 import pexpect
 
-from .configure import Configure
+from .configure import Configure, check_boot_settings
 from .telnet import CannotConnectError, RtemsState, TelnetRTEMS
 from .utils import run_command
 
@@ -21,10 +21,15 @@ def ioc_connect(
     attach: bool = True,
     raise_errors: bool = False,
     use_console: bool = False,
-):
+) -> bool:
     """
     Entrypoint to make a connection to an RTEMS IOC over telnet.
     Once connected, enters an interactive user session with the IOC.
+
+    Returns True if the IOC was rebooted. A crate found at the MOTBoot prompt
+    has no IOC running and is booted whatever reboot says. A crate in an
+    unknown state (e.g. an IOC shell too busy to answer) is rebooted only if
+    reboot is set; otherwise the console is attached as it is.
 
     args:
     host_and_port: 'hostname:port' of the IOC to connect to, or the conserver
@@ -32,7 +37,11 @@ def ioc_connect(
     reboot: reboot the IOC to pick up new binaries/startup/epics db
     use_console: connect via conserver instead of telnet
     """
+    if configure:
+        check_boot_settings()
+
     telnet = TelnetRTEMS(host_and_port, ioc_reboot=reboot, use_console=use_console)
+    rebooted = False
 
     try:
         telnet.connect()
@@ -47,8 +56,11 @@ def ioc_connect(
                 report("At MOTBoot prompt")
                 reboot = True
             case RtemsState.UNKNOWN:
-                report("Current IOC state unknown, attempting reboot ...")
-                reboot = True
+                report(
+                    "Current IOC state unknown, attempting reboot ..."
+                    if reboot
+                    else "Current IOC state unknown, attaching without reboot"
+                )
             case RtemsState.IOC:
                 report("At IOC shell prompt")
 
@@ -63,6 +75,7 @@ def ioc_connect(
                 report("Rebooting into IOC shell")
 
             telnet.get_epics_prompt(retries=10)
+            rebooted = telnet.ioc_rebooted
         else:
             report("Auto reboot disabled. Skipping reboot")
 
@@ -83,6 +96,8 @@ def ioc_connect(
     if attach:
         report("Connecting to IOC console, hit enter for a prompt")
         run_command(telnet.command)
+
+    return rebooted
 
 
 def motboot_connect(

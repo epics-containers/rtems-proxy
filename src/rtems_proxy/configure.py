@@ -2,10 +2,25 @@
 Class to apply MOTBoot configuration to a VME crate.
 """
 
+import os
 from time import sleep
 
 from .globals import GLOBALS
 from .telnet import TelnetRTEMS
+
+
+def check_boot_settings():
+    """
+    Raise if the boot settings cannot be worked out. The mount point and
+    default script depend on the kind of build, so refuse to guess when the
+    build tree is not there. Call this before touching the crate.
+    """
+    if not GLOBALS.IOC_BIN_PATH.is_dir() and "RTEMS_EPICS_SCRIPT" not in os.environ:
+        raise ValueError(
+            f"{GLOBALS.IOC_BIN_PATH} does not exist, so the boot settings for"
+            " this IOC are unknown: check IOC_ORIGINAL_LOCATION or set"
+            " RTEMS_EPICS_SCRIPT"
+        )
 
 
 class Configure:
@@ -41,6 +56,8 @@ class Configure:
             self.telnet.sendline("Y")
 
     def apply_settings(self):
+        check_boot_settings()
+
         if not self.dry_run:
             for v in [
                 GLOBALS.RTEMS_IOC_NETMASK,
@@ -71,7 +88,7 @@ class Configure:
             f"{GLOBALS.RTEMS_NFS_IP}:"
             f"/srv/software/{GLOBALS.IOC_DOMAIN}/epics/rtems/"
             f"{GLOBALS.IOC_NAME.lower()}:"
-            f"/epics"
+            f"{GLOBALS.RTEMS_NFS_MOUNT_POINT}"
         )
 
         self.apply_nvm("mot-/dev/enet1-cipa", GLOBALS.RTEMS_IOC_IP)

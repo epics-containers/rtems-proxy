@@ -40,13 +40,30 @@ RTEMS and released to `/dls_sw/prod` by the build server.
 The changes required are:
 
 - update to EPICS v7;
-- change the `src/Makefile` target to the generic name `PROD_IOC = ioc` (and
-  rename `xxxMain.cpp` to `iocMain.cpp`) so the build emits
-  `bin/RTEMS-beatnik/ioc.boot` — rtems-proxy expects this generic boot name,
-  not one derived from the IOC instance;
+- keep the build server's names: the binaries and startup script are named
+  after the IOC in upper case, e.g. `bin/RTEMS-beatnik/BL06I-MO-IOC-02.boot`
+  and `stBL06I-MO-IOC-02.boot`. Do not rename the target to the generic
+  `PROD_IOC = ioc`: rtems-proxy treats a build with `ioc.boot` as a
+  generic-IOC build, which has no startup script;
 - use support module versions/branches that support RTEMS5;
 - rewrite the startup script to be compatible with RTEMS5;
 - release to prod using `dls-release`.
+
+rtems-proxy runs this flavour in copy mode (`rtems-proxy start`, no
+`--hybrid`). The services instance folder name, upper-cased, picks the files
+from `bin/RTEMS-beatnik`, so it must match the IOC name in the build; this
+matters in build folders holding several IOCs, such as `BL21I/PS`.
+`<IOC>.boot` goes to TFTP as `rtems.ioc.bin`;
+`data/`, `db/`, `dbd/` and `st<IOC>.boot` go flat into the NFS export, with
+`st.cmd` linking to the script. The crate mounts the export at `/iocs/<IOC>`
+and runs `/iocs/<IOC>/st.cmd`, so scripts that `cd "/iocs/<IOC>"` and scripts
+that use paths relative to their own folder both find `dbd/` and `db/`.
+If a file is missing, rtems-proxy stops and lists the `.boot` files the build
+has; copy mode also refuses a generic-IOC build (one with `ioc.boot`), which
+runs with `--hybrid`.
+Both modes reboot the crate on every start by default; see
+[the reboot flags](../reference/configuration.md#reboot-flags) for
+`--no-reboot` and `--reboot-on-changes`.
 
 For more on the porting process see
 [converting to RTEMS](https://confluence.diamond.ac.uk/x/_w6WFQ),

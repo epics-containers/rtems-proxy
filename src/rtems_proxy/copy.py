@@ -43,25 +43,54 @@ def check_new_version():
     return saved_version != str(GLOBALS.IOC_ORIGINAL_LOCATION)
 
 
+def _legacy_file(name: str) -> str:
+    """Return name if the legacy build has it, else raise listing what it has."""
+    if not GLOBALS.IOC_BIN_PATH.is_dir():
+        raise FileNotFoundError(f"{GLOBALS.IOC_BIN_PATH} does not exist")
+    if not (GLOBALS.IOC_BIN_PATH / name).exists():
+        present = sorted(p.name for p in GLOBALS.IOC_BIN_PATH.glob("*.boot"))
+        raise FileNotFoundError(
+            f"{name} not found in {GLOBALS.IOC_BIN_PATH}; it has {present}. "
+            f"Legacy build files are named after IOC_NAME ({GLOBALS.IOC_NAME})."
+        )
+    return name
+
+
+def ioc_binary_name(debug: bool = False) -> str:
+    """
+    Return the name of the legacy build's IOC binary in bin/RTEMS-beatnik to
+    boot from: '<IOC_NAME>.boot' in upper case, or without '.boot' (the
+    unstripped binary) for debug.
+    """
+    suffix = "" if debug else ".boot"
+    return _legacy_file(f"{GLOBALS.IOC_NAME.upper()}{suffix}")
+
+
 def copy_rtems(debug: bool = False):
     """
     Copy RTEMS IOC binary and startup assets to a location where the RTEMS IOC
-    can access them
+    can access them.
+
+    Copy mode is for legacy builds: data/, db/, dbd/ and the startup script
+    st<IOC_NAME>.boot go flat into the NFS root, with st.cmd linking to the
+    script. A generic-IOC build has no startup script and runs with --hybrid.
     """
 
     # these represent where the rtems-proxy container mounts the IOC NFS and TFTP
     # shares
     local_tftp_root = GLOBALS.RTEMS_TFTP_ROOT_PATH
-    local_nfs_root = f"{GLOBALS.RTEMS_NFS_ROOT_PATH}"
+    local_nfs_root = Path(GLOBALS.RTEMS_NFS_ROOT_PATH)
 
-    sts = list(Path(GLOBALS.IOC_ORIGINAL_LOCATION).glob("bin/RTEMS-beatnik/st*"))
-    if len(sts) == 0:
-        ioc_script_name = "st.cmd"
-    else:
-        ioc_script_name = sts[0].name
+    if GLOBALS.IOC_GENERIC_BUILD:
+        raise RuntimeError(
+            f"{GLOBALS.IOC_ORIGINAL_LOCATION} is a generic-IOC build (it has"
+            " ioc.boot), which has no startup script: start it with --hybrid"
+        )
+
+    ioc_bin = ioc_binary_name(debug)
+    ioc_script_name = _legacy_file(f"st{GLOBALS.IOC_NAME.upper()}.boot")
 
     # copy the IOC runtime files to the NFS root
-    # Note --ignore-missing-args as the 'Hybrid' IOC wont have /db or startup script
     os.chdir(GLOBALS.IOC_ORIGINAL_LOCATION)
     subprocess.run(
         [
@@ -78,18 +107,11 @@ def copy_rtems(debug: bool = False):
         check=True,
     )
 
-    # symlink the ioc startup script to a fixed name 'st.cmd'
-    ioc_script_path = Path(local_nfs_root) / GLOBALS.RTEMS_SCRIPT_DEFAULT_NAME
+    # link the startup script to the fixed name 'st.cmd'; relative, so the
+    # link resolves on the crate's NFS mount too
+    ioc_script_path = local_nfs_root / GLOBALS.RTEMS_SCRIPT_DEFAULT_NAME
     ioc_script_path.unlink(missing_ok=True)
-    ioc_script_path.symlink_to(Path(local_nfs_root) / ioc_script_name)
-
-    # the generic-IOC project builds with a fixed PROD name 'ioc', producing the
-    # binary 'ioc' (unstripped, used for debug) and the boot image 'ioc.boot',
-    # regardless of the IOC instance name
-    if debug:
-        ioc_bin = "ioc"
-    else:
-        ioc_bin = "ioc.boot"
+    ioc_script_path.symlink_to(ioc_script_name)
 
     # copy the .boot files to the TFTP root
     subprocess.run(

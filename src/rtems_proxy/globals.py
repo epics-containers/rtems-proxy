@@ -110,14 +110,6 @@ class _Globals:
             for in-container (ibek) built IOCs /epics/ioc is the default
         """
 
-        self.IOC_BUILD_NAME = self.IOC_ORIGINAL_LOCATION.name
-        """ the basename of the legacy build folder (IOC_ORIGINAL_LOCATION),
-            which can differ from IOC_NAME (the deployment/instance name), e.g.
-            build folder 'bl-va-ioc-01' deployed as instance 'bl19i-va-ioc-01'.
-            The generic-IOC project now builds with a fixed product name, so the
-            source binary/boot image are the generic 'ioc' / 'ioc.boot' under
-            bin/RTEMS-beatnik rather than being named after this. """
-
         self.IOC_DOMAIN = os.getenv("IOC_DOMAIN")
         """ The EPICS domain to use for this IOC, e.g. i19 """
 
@@ -128,8 +120,28 @@ class _Globals:
         self.IOC_NAME = os.getenv("IOC_NAME", "NO_IOC_NAME")
         """ the lowercase name of this IOC (derived from the instance folder name) """
 
+        self.IOC_BIN_PATH = self.IOC_ORIGINAL_LOCATION / "bin" / "RTEMS-beatnik"
+        """ folder holding the IOC binaries and, for a legacy build, its
+            startup script """
+
+        self.IOC_GENERIC_BUILD = (self.IOC_BIN_PATH / "ioc.boot").exists()
+        """ True for a build from the generic-IOC project, which has the fixed
+            binary names 'ioc' / 'ioc.boot'. False for a legacy build from the
+            DLS build server, whose binaries and startup script are named after
+            the IOC in upper case: X, X.boot and stX.boot """
+
+        self.RTEMS_NFS_MOUNT_POINT = (
+            "/epics" if self.IOC_GENERIC_BUILD else f"/iocs/{self.IOC_NAME.upper()}"
+        )
+        """ where the crate mounts the NFS export. A legacy startup script runs
+            'cd "/iocs/<IOC-NAME>"' or relies on its own folder, then loads
+            dbd/ and db/ relative to it, so a legacy build mounts there """
+
         self.RTEMS_EPICS_SCRIPT = os.getenv(
-            "RTEMS_EPICS_SCRIPT", f"{self.RUNTIME}/st.cmd"
+            "RTEMS_EPICS_SCRIPT",
+            f"{self.RUNTIME}/st.cmd"
+            if self.IOC_GENERIC_BUILD
+            else f"{self.RTEMS_NFS_MOUNT_POINT}/{self.RTEMS_SCRIPT_DEFAULT_NAME}",
         )
         """ override for the standard EPICS startup script filename """
 
