@@ -114,9 +114,7 @@ class _Globals:
         """ the basename of the legacy build folder (IOC_ORIGINAL_LOCATION),
             which can differ from IOC_NAME (the deployment/instance name), e.g.
             build folder 'bl-va-ioc-01' deployed as instance 'bl19i-va-ioc-01'.
-            The generic-IOC project now builds with a fixed product name, so the
-            source binary/boot image are the generic 'ioc' / 'ioc.boot' under
-            bin/RTEMS-beatnik rather than being named after this. """
+            Boot binaries are not named after this: see copy.ioc_binary_name. """
 
         self.IOC_DOMAIN = os.getenv("IOC_DOMAIN")
         """ The EPICS domain to use for this IOC, e.g. i19 """

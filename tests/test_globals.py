@@ -23,8 +23,7 @@ def test_build_name_and_ioc_name_differ(monkeypatch):
     monkeypatch.setenv("IOC_NAME", "bl19i-va-ioc-01")
     reload_globals()
     try:
-        # IOC_BUILD_NAME is the build folder basename (the source boot image is
-        # now the generic 'ioc.boot', so the name is no longer derived from this)
+        # IOC_BUILD_NAME is the build folder basename
         assert GLOBALS.IOC_BUILD_NAME == "bl-va-ioc-01"
 
         # deployment name drives the TFTP boot path and must not equal the build

@@ -43,6 +43,24 @@ def check_new_version():
     return saved_version != str(GLOBALS.IOC_ORIGINAL_LOCATION)
 
 
+def ioc_binary_name(debug: bool = False) -> str:
+    """
+    Return the name of the IOC binary in bin/RTEMS-beatnik to boot from.
+
+    An IOC built from the generic-IOC project has the fixed PROD name 'ioc',
+    giving the binary 'ioc' (unstripped, used for debug) and the boot image
+    'ioc.boot'. A legacy IOC built on the DLS build server names them after
+    the IOC instance in upper case, e.g. 'BL06I-MO-IOC-02' and
+    'BL06I-MO-IOC-02.boot'. The generic name wins when both exist.
+    """
+    bin_dir = GLOBALS.IOC_ORIGINAL_LOCATION / "bin" / "RTEMS-beatnik"
+    suffix = "" if debug else ".boot"
+    generic = f"ioc{suffix}"
+    if (bin_dir / generic).exists():
+        return generic
+    return f"{GLOBALS.IOC_NAME.upper()}{suffix}"
+
+
 def copy_rtems(debug: bool = False):
     """
     Copy RTEMS IOC binary and startup assets to a location where the RTEMS IOC
@@ -83,13 +101,7 @@ def copy_rtems(debug: bool = False):
     ioc_script_path.unlink(missing_ok=True)
     ioc_script_path.symlink_to(Path(local_nfs_root) / ioc_script_name)
 
-    # the generic-IOC project builds with a fixed PROD name 'ioc', producing the
-    # binary 'ioc' (unstripped, used for debug) and the boot image 'ioc.boot',
-    # regardless of the IOC instance name
-    if debug:
-        ioc_bin = "ioc"
-    else:
-        ioc_bin = "ioc.boot"
+    ioc_bin = ioc_binary_name(debug)
 
     # copy the .boot files to the TFTP root
     subprocess.run(

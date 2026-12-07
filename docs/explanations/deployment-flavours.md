@@ -40,10 +40,11 @@ RTEMS and released to `/dls_sw/prod` by the build server.
 The changes required are:
 
 - update to EPICS v7;
-- change the `src/Makefile` target to the generic name `PROD_IOC = ioc` (and
-  rename `xxxMain.cpp` to `iocMain.cpp`) so the build emits
-  `bin/RTEMS-beatnik/ioc.boot` — rtems-proxy expects this generic boot name,
-  not one derived from the IOC instance;
+- optionally change the `src/Makefile` target to the generic name
+  `PROD_IOC = ioc` (and rename `xxxMain.cpp` to `iocMain.cpp`) so the build
+  emits `bin/RTEMS-beatnik/ioc.boot`. rtems-proxy boots `ioc.boot` when it
+  exists, otherwise the boot image named after the IOC instance in upper case,
+  e.g. `bin/RTEMS-beatnik/BL06I-MO-IOC-02.boot`;
 - use support module versions/branches that support RTEMS5;
 - rewrite the startup script to be compatible with RTEMS5;
 - release to prod using `dls-release`.

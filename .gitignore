@@ -75,3 +75,4 @@ bl21i-pss-ioc-01.sh
 
 # claude local (per-user) settings
 .claude/settings.local.json
+.claude/worktrees/

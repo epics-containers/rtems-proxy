@@ -93,7 +93,7 @@ ioc-instance:
 
 | Variable | Source | Meaning |
 | --- | --- | --- |
-| `IOC_ORIGINAL_LOCATION` | instance env | Generic IOC build tree — `ibek-support*`, `data/msi.vars`, `bin/RTEMS-beatnik/ioc.boot` |
+| `IOC_ORIGINAL_LOCATION` | instance env | Generic IOC build tree — `ibek-support*`, `data/msi.vars`, `bin/RTEMS-beatnik/ioc.boot` (or `<IOC_NAME>.boot` in upper case for a legacy build) |
 | `IOC_NAME` | derived | Instance name; with `--instance` it is the services folder name, unchanged |
 | `RTEMS_IOC_IP` | instance env | Static IP of the crate |
 | `RTEMS_CONSOLE` | instance env | `host:port` of the terminal server for the crate's serial console, or the conserver console name when `RTEMS_USE_CONSOLE` is set |
