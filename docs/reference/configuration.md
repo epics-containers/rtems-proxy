@@ -20,7 +20,7 @@ global:
     # subnet mask written into motBoot NVM
     - name: RTEMS_IOC_NETMASK
       value: 255.255.255.0
-    # NFS server the crate mounts /ioc_nfs from at boot
+    # NFS server whose export (the proxy's /ioc_nfs) the crate mounts at boot
     - name: RTEMS_NFS_IP
       value: 172.23.119.226
     # TFTP server the crate fetches its .boot image from
@@ -93,7 +93,7 @@ ioc-instance:
 
 | Variable | Source | Meaning |
 | --- | --- | --- |
-| `IOC_ORIGINAL_LOCATION` | instance env | Generic IOC build tree — `ibek-support*`, `data/msi.vars`, `bin/RTEMS-beatnik/ioc.boot` (or `<IOC_NAME>.boot` in upper case for a legacy build) |
+| `IOC_ORIGINAL_LOCATION` | instance env | IOC build tree. A generic-IOC build has `ibek-support*`, `data/msi.vars` and `bin/RTEMS-beatnik/ioc.boot`; a legacy build has `bin/RTEMS-beatnik/<IOC>.boot` and `st<IOC>.boot`, where `<IOC>` is `IOC_NAME` in upper case |
 | `IOC_NAME` | derived | Instance name; with `--instance` it is the services folder name, unchanged |
 | `RTEMS_IOC_IP` | instance env | Static IP of the crate |
 | `RTEMS_CONSOLE` | instance env | `host:port` of the terminal server for the crate's serial console, or the conserver console name when `RTEMS_USE_CONSOLE` is set |
@@ -102,6 +102,7 @@ ioc-instance:
 | `RTEMS_IOC_GATEWAY` | global env | Gateway written into motBoot NVM |
 | `RTEMS_IOC_NETMASK` | global env | Netmask written into motBoot NVM |
 | `RTEMS_NFS_IP` | global env | NFS server the crate mounts at boot |
+| `RTEMS_EPICS_SCRIPT` | optional | Startup script the crate runs. Default `/epics/runtime/st.cmd` for a generic-IOC build, whose NFS export the crate mounts at `/epics`; `/iocs/<IOC>/st.cmd` for a legacy build, mounted at `/iocs/<IOC>` |
 | `RTEMS_TFTP_IP` | global env | TFTP server the crate fetches its boot image from |
 | `EPICS_ROOT` | optional | Root of the EPICS tree, default `/epics` |
 | `IBEK_DEFS_PATH` | optional | ibek support YAML symlink farm, default `$EPICS_ROOT/ibek-defs` |
