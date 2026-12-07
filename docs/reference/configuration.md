@@ -165,8 +165,9 @@ args:
 
 A crate found at the MOTBoot prompt has no IOC running and is booted whatever
 the flags say. A crate in an unknown state, such as an IOC shell too busy to
-answer, is rebooted only under `--reboot`; otherwise the console is attached as
-it is. The booted `IOC_ORIGINAL_LOCATION` is saved in
+answer, is rebooted only when a reboot is due (`--reboot`, or
+`--reboot-on-changes` with a changed version); otherwise the console is
+attached as it is. The booted `IOC_ORIGINAL_LOCATION` is saved in
 `runtime/rtems_proxy_version.txt` on the NFS export when the crate reboots, or
 when it was already running that version. A change skipped with
 `--no-reboot` is therefore still picked up by a later `--reboot-on-changes`.
