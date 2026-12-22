@@ -100,14 +100,15 @@ wheels = [
 
 [[package]]
 name = "builder2ibek"
-version = "2.1.0"
+version = "2.12.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ibek" },
+    { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/89/2df11fb0d2f70be2e1e8039832afc41ef564cf5d00325cf445ea0f822173/builder2ibek-2.1.0.tar.gz", hash = "sha256:7dc775948fbe0283ae599aa378575a1b356caab1b499c945e9b8e502e3282c3f", size = 891427, upload-time = "2026-06-15T16:18:34.612Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7f/0e/af73fb1e6eeea27a90dd6b6b57fb885b965ef3a9d662f8809c57901e2297/builder2ibek-2.12.1.tar.gz", hash = "sha256:85c5047c578330ca1ed6d6d944cbcc9e1cb35444fe71b19c7ef0d48dfc2b3897", size = 1336686, upload-time = "2026-12-11T15:53:43.77Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/c6/5ddfea12aeeb5071a59a2837094ba7d15c3b90d3ec0d380040167df929a9/builder2ibek-2.1.0-py3-none-any.whl", hash = "sha256:7979cc08f1ae1de2689c587383dccc57e0028bca73317f4ada77b6e877874a54", size = 105613, upload-time = "2026-06-15T16:18:33.626Z" },
+    { url = "https://files.pythonhosted.org/packages/19/95/9bb4a827ba3a0da34c71fbf70e65b36878212e8f84ef67586393e36f9d51/builder2ibek-2.12.1-py3-none-any.whl", hash = "sha256:e2b74bcdc48e700c7f0a0940b7836a1d14d0bcef93e2bb59a23d4ab518f1c54c", size = 206083, upload-time = "2026-12-11T15:53:42.677Z" },
 ]
 
 [[package]]
@@ -1280,7 +1281,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-ci = [{ name = "builder2ibek", specifier = "==2.1.0" }]
+ci = [{ name = "builder2ibek", specifier = "==2.12.1" }]
 dev = [
     { name = "copier" },
     { name = "myst-parser" },
